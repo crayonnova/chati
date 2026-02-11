@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Call webRTC</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Chati (ALPHA)</h1>
+        
+        <!-- Login Section -->
+        <div id="login-section" class="section">
+            <h2>Enter Your Name</h2>
+            <input type="text" id="username-input" placeholder="Your name">
+            <button id="login-btn">Join Chat</button>
+        </div>
+        
+        <!-- Video Chat Section -->
+        <div id="video-section" class="section" style="display: none;">
+            <div class="video-container">
+                <div class="video-wrapper">
+                    <video id="local-video" autoplay muted></video>
+                    <p>You</p>
+                </div>
+                <div class="video-wrapper">
+                    <video id="remote-video" autoplay></video>
+                    <p id="remote-username">Waiting for peer...</p>
+                </div>
+            </div>
+            
+            <!-- Users List -->
+            <div class="users-section">
+                <h3>Online Users</h3>
+                <ul id="users-list"></ul>
+            </div>
+            
+            <!-- Controls -->
+            <div class="controls">
+                <button id="mute-btn">Mute</button>
+                <button id="video-btn">Stop Video</button>
+                <button id="hangup-btn">Hang Up</button>
+            </div>
+            
+            <!-- Connection Status -->
+            <div id="status" class="status">
+                Status: <span id="status-text">Not connected</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- WebRTC Implementation -->
+    <script src="js/webrtc.js"></script>
+</body>
+</html>
