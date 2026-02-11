@@ -1,6 +1,5 @@
 // WebRTC Client Implementation
 // This file contains the core WebRTC logic
-
 // Global variables
 let socket;
 let localStream;

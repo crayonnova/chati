@@ -8,12 +8,19 @@
     "dev": "nodemon server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["webrtc", "nodejs", "socket.io", "real-time"],
+  "keywords": [
+    "webrtc",
+    "nodejs",
+    "socket.io",
+    "real-time"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "dotenv": "^17.2.4",
     "express": "^4.21.2",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "twilio": "^5.12.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"
