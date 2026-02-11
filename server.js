@@ -87,8 +87,6 @@ app.get("/api/turn-token", async (req, res) => {
   try {
     const auth_token = process.env.TWILIO_AUTH_TOKEN;
     const sid = process.env.TWILIO_ACCOUNT_SID;
-    console.log(auth_token)
-    console.log(sid)
     const client = twilio(sid, auth_token);
     const token = await client.tokens.create();
     console.log(token);

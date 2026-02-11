@@ -6,6 +6,7 @@ let localStream;
 let peerConnection;
 let currentPeer = null;
 let username = '';
+let iceServers = null;
 
 // STUN servers for NAT traversal
 const configuration = {
@@ -29,6 +30,26 @@ const videoBtn = document.getElementById('video-btn');
 const hangupBtn = document.getElementById('hangup-btn');
 const statusText = document.getElementById('status-text');
 
+async function fetchTurnToken() {
+  try {
+    const response = await fetch('/api/turn-token');
+    if (!response.ok) {
+      throw new Error('Failed to fetch TURN token');
+    }
+    const data = await response.json();
+    iceServers = data.iceServers;
+    console.log('TURN token fetched successfully');
+    updateStatus('Connected to server (with TURN)');
+  } catch (error) {
+    console.error('Error fetching TURN token:', error);
+    // Fallback to default STUN servers
+    iceServers = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ];
+    updateStatus('Connected to server (STUN only)');
+  }
+}
 // Initialize Socket.io connection
 function initializeSocket() {
   socket = io();
@@ -37,6 +58,7 @@ function initializeSocket() {
   socket.on('connect', () => {
     console.log('Connected to signaling server');
     updateStatus('Connected to server');
+    fetchTurnToken();
   });
 
   socket.on('users-list', (users) => {
@@ -105,7 +127,7 @@ loginBtn.addEventListener('click', async () => {
 
 // Create peer connection
 function createPeerConnection() {
-  peerConnection = new RTCPeerConnection(configuration);
+  peerConnection = new RTCPeerConnection({ iceServers });
 
   // Add local stream tracks to peer connection
   localStream.getTracks().forEach(track => {
