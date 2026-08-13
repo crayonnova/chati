@@ -1,5 +1,6 @@
-// WebRTC Signaling Server
+// WebRTC Signaling Server + React Static File Server
 // This server helps peers find and connect to each other
+// In production, it also serves the pre-built React frontend (dist/)
 
 const express = require('express');
 const http = require('http');
@@ -13,8 +14,11 @@ const app = express();
 const server = http.createServer(app);
 const io = socketIO(server);
 
-// Serve static files from public directory
-app.use(express.static(path.join(__dirname, 'public')));
+// ─── Serve the React build ──────────────────────────────────
+// This always attempts to serve dist/ — in development (when dist/
+// doesn't exist yet), express.static() is a no-op and Vite's dev
+// server handles the frontend on port 5173 instead.
+app.use(express.static(path.join(__dirname, 'dist')));
 
 // Store connected users
 const users = new Map();
@@ -83,13 +87,15 @@ io.on('connection', (socket) => {
   });
 });
 
+// ─── Twilio TURN token API endpoint ────────────────────────
+// Returns ICE/TURN server configuration for WebRTC NAT traversal.
+// Requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in the environment.
 app.get("/api/turn-token", async (req, res) => {
   try {
     const auth_token = process.env.TWILIO_AUTH_TOKEN;
     const sid = process.env.TWILIO_ACCOUNT_SID;
     const client = twilio(sid, auth_token);
     const token = await client.tokens.create();
-    console.log(token);
     const { iceServers, username, password, ttl } = token;
     res.json({
       iceServers,
@@ -102,6 +108,20 @@ app.get("/api/turn-token", async (req, res) => {
     res.status(500).json({ error: 'Failed to generate TURN token' });
   }
 });
+
+// ─── Serve React app for all other routes ────────────────────
+// Catch-all route serves the React index.html for any non-API
+// route. This ensures client-side routing (React Router) works
+// correctly. If dist/ doesn't exist (e.g. local development
+// without a build), Express falls through to a 404.
+try {
+  const indexPath = path.join(__dirname, 'dist', 'index.html');
+  app.get('*', (req, res) => {
+    res.sendFile(indexPath);
+  });
+} catch {
+  // dist/ not available — skip (dev mode with Vite handles the frontend)
+}
 
 // Start server
 const PORT = process.env.PORT || 3000;

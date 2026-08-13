@@ -1,4 +1,4 @@
-/* WebRTC Video Chat Styles */
+/* WebRTC Video Chat Styles (React-compatible class-based) */
 * {
     margin: 0;
     padding: 0;
@@ -24,21 +24,31 @@ h1 {
     color: #4CAF50;
 }
 
-.section {
-    background-color: #2a2a2a;
-    padding: 20px;
-    border-radius: 10px;
+/* Status Bar (shown above login) */
+.status {
+    text-align: center;
+    padding: 10px;
+    background-color: #333;
+    border-radius: 5px;
     margin-bottom: 20px;
 }
 
+.status-text {
+    font-weight: bold;
+    color: #4CAF50;
+}
+
 /* Login Section */
-#login-section {
+.login-section {
     text-align: center;
     max-width: 400px;
     margin: 0 auto;
+    background-color: #2a2a2a;
+    padding: 20px;
+    border-radius: 10px;
 }
 
-#username-input {
+.username-input {
     width: 100%;
     padding: 10px;
     margin: 10px 0;
@@ -71,6 +81,12 @@ button:disabled {
 }
 
 /* Video Section */
+.video-section {
+    background-color: #2a2a2a;
+    padding: 20px;
+    border-radius: 10px;
+}
+
 .video-container {
     display: flex;
     justify-content: space-around;
@@ -89,6 +105,11 @@ video {
     background-color: #000;
     border: 2px solid #4CAF50;
     border-radius: 10px;
+    object-fit: cover;
+}
+
+video.muted {
+    opacity: 0.5;
 }
 
 .video-wrapper p {
@@ -104,11 +125,11 @@ video {
     margin-bottom: 20px;
 }
 
-#users-list {
+.users-list {
     list-style: none;
 }
 
-#users-list li {
+.users-list li {
     padding: 8px;
     margin: 5px 0;
     background-color: #444;
@@ -117,12 +138,17 @@ video {
     transition: background-color 0.3s;
 }
 
-#users-list li:hover {
+.users-list li:hover {
     background-color: #555;
 }
 
-#users-list li.calling {
+.users-list li.calling {
     background-color: #ff9800;
+}
+
+.users-list li.no-users {
+    cursor: default;
+    color: #888;
 }
 
 /* Controls */
@@ -135,25 +161,25 @@ video {
     margin: 0 5px;
 }
 
-#mute-btn.muted {
+.mute-btn.muted {
     background-color: #f44336;
 }
 
-#video-btn.stopped {
+.video-btn.stopped {
     background-color: #f44336;
 }
 
-/* Status */
-.status {
-    text-align: center;
-    padding: 10px;
-    background-color: #333;
-    border-radius: 5px;
+.hangup-btn {
+    background-color: #f44336;
 }
 
-#status-text {
-    font-weight: bold;
-    color: #4CAF50;
+.hangup-btn:hover:not(:disabled) {
+    background-color: #d32f2f;
+}
+
+.hangup-btn:disabled {
+    background-color: #666;
+    cursor: not-allowed;
 }
 
 /* Responsive */
@@ -163,7 +189,7 @@ video {
         max-width: 300px;
         height: auto;
     }
-    
+
     .video-container {
         flex-direction: column;
         align-items: center;

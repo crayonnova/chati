@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    container_name: chati
+    ports:
+      - "3023:3023"
+    env_file:
+      - .env
+    restart: unless-stopped

@@ -1,0 +1,88 @@
+name: Build & Release
+
+# Builds a single executable for Windows and Linux (pkg).
+# On version tags (vX.Y.Z) it publishes both binaries as a GitHub
+# Release so they can be consumed by the Nix flake (see flake.nix).
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create GitHub releases + upload release assets
+
+# 1. Build the executable on both platforms (parallel matrix).
+#    pkg (>=5.8) supports node18 for both win-x64 and linux-x64.
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: node18-win-x64
+            artifact: chati.exe
+            label: chati-windows
+          - os: ubuntu-22.04
+            target: node18-linux-x64
+            artifact: chati-linux
+            label: chati-linux
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18 + npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        shell: bash
+
+      # pkg embeds dist/* as an asset, so the React frontend must be built
+      # first: `npm run build` runs Vite to dist/ before packaging.
+      - name: Build React frontend (Vite)
+        run: npm run build
+
+      - name: Package into single executable (pkg)
+        run: npx pkg . --targets ${{ matrix.target }} --output ${{ matrix.artifact }}
+        shell: bash
+
+      - name: Verify artifact
+        run: ls -la ${{ matrix.artifact }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.artifact }}
+          retention-days: 14
+
+  # 2. Publish a GitHub Release (only on tag pushes / manual dispatch).
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: build
+    if: startsWith(${{ github.ref }}, 'refs/tags/') || ${{ github.event_name }} == 'workflow_dispatch'
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Chati ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            ./artifacts/chati-windows/chati.exe
+            ./artifacts/chati-linux/chati-linux
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

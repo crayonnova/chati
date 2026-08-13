@@ -1,0 +1,8 @@
+tools:
+    shell:
+        allow:
+            - curl.exe *
+            - echo *
+            - type *
+            - findstr *
+            - head *

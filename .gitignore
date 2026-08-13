@@ -1,3 +1,5 @@
 node_modules
-.gitignore
 .env
+dist
+.vite
+chati.exe
